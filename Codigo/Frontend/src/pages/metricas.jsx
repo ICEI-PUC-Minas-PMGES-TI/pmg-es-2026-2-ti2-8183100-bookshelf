@@ -128,12 +128,22 @@ export default function Metricas() {
 				</section>
 
 				<section className="metricas-direita">
-					<div className="streak-card">
-						<h2>Streak Máximo:</h2>
-						<strong>{usuario?.sequencia || 0}</strong>
-						<span className="streak-fogo" role="img" aria-label="Fogo">
-							🔥
-						</span>
+					<div className="streak-container">
+						<div className="streak-card">
+							<h2>Streak Atual:</h2>
+							<strong>{usuario?.sequencia || 0}</strong>
+							<span className="streak-fogo" role="img" aria-label="Fogo">
+								🔥
+							</span>
+						</div>
+
+						<div className="streak-card">
+							<h2>Maior Streak:</h2>
+							<strong>{usuario?.maiorSequencia || 0}</strong>
+							<span className="streak-trofeu" role="img" aria-label="Troféu">
+								🏆
+							</span>
+						</div>
 					</div>
 
 					<section className="leituras-card">

@@ -139,6 +139,7 @@ async function iniciarServidor() {
 					livrosLendo: [],
 					metricas: [],
 					sequencia: 0,
+					maiorSequencia: 0,
 					minLidos: 0,
 					pagsLidas: 0,
 					avaliacoes: {}
@@ -458,7 +459,6 @@ async function iniciarServidor() {
 
 				const usuarioId = new ObjectId(req.body.usuarioId);
 
-				// Define o dia da leitura no fuso horário de Brasília
 				const agora = new Date();
 
 				const hoje = new Intl.DateTimeFormat("en-CA", {
@@ -468,14 +468,12 @@ async function iniciarServidor() {
 					day: "2-digit"
 				}).format(agora);
 
-				// Busca os dados atuais do usuário
 				const usuario = await db.collection("usuarios").findOne({
 					_id: usuarioId
 				});
 
 				const ultimaLeituraDia = usuario?.ultimaLeituraDia;
 
-				// Atualiza páginas e minutos em toda métrica
 				await db.collection("usuarios").updateOne(
 					{ _id: usuarioId },
 					{
@@ -486,7 +484,7 @@ async function iniciarServidor() {
 					}
 				);
 
-				// Só atualiza o streak se ainda não foi contabilizado hoje
+
 				if (ultimaLeituraDia !== hoje) {
 					let novoStreak = 1;
 
@@ -494,9 +492,12 @@ async function iniciarServidor() {
 						const ontem = new Date(`${hoje}T00:00:00`);
 						ontem.setDate(ontem.getDate() - 1);
 
-						const ontemFormatado = ontem
-							.toISOString()
-							.split("T")[0];
+						const ontemFormatado = new Intl.DateTimeFormat("en-CA", {
+							timeZone: "America/Sao_Paulo",
+							year: "numeric",
+							month: "2-digit",
+							day: "2-digit"
+						}).format(ontem);
 
 						if (ultimaLeituraDia === ontemFormatado) {
 							novoStreak = (usuario.sequencia || 0) + 1;
@@ -509,6 +510,9 @@ async function iniciarServidor() {
 							$set: {
 								sequencia: novoStreak,
 								ultimaLeituraDia: hoje
+							},
+							$max: {
+								maiorSequencia: novoStreak
 							}
 						}
 					);
