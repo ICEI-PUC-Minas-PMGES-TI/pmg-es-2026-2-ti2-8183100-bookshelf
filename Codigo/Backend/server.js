@@ -449,27 +449,76 @@ async function iniciarServidor() {
 			}
 		});
 
+
 		app.post("/api/metricas", autenticarToken, async (req, res) => {
 			try {
 				const resultado = await db
 					.collection("metricas")
 					.insertOne(req.body);
 
+				const usuarioId = new ObjectId(req.body.usuarioId);
+
+				// Define o dia da leitura no fuso horário de Brasília
+				const agora = new Date();
+
+				const hoje = new Intl.DateTimeFormat("en-CA", {
+					timeZone: "America/Sao_Paulo",
+					year: "numeric",
+					month: "2-digit",
+					day: "2-digit"
+				}).format(agora);
+
+				// Busca os dados atuais do usuário
+				const usuario = await db.collection("usuarios").findOne({
+					_id: usuarioId
+				});
+
+				const ultimaLeituraDia = usuario?.ultimaLeituraDia;
+
+				// Atualiza páginas e minutos em toda métrica
 				await db.collection("usuarios").updateOne(
-					{ _id: new ObjectId(req.body.usuarioId) },
+					{ _id: usuarioId },
 					{
 						$inc: {
-							sequencia: 1,
 							minLidos: Number(req.body.tempoLeituraMinutos),
 							pagsLidas: Number(req.body.paginasLidas)
 						}
 					}
 				);
 
+				// Só atualiza o streak se ainda não foi contabilizado hoje
+				if (ultimaLeituraDia !== hoje) {
+					let novoStreak = 1;
+
+					if (ultimaLeituraDia) {
+						const ontem = new Date(`${hoje}T00:00:00`);
+						ontem.setDate(ontem.getDate() - 1);
+
+						const ontemFormatado = ontem
+							.toISOString()
+							.split("T")[0];
+
+						if (ultimaLeituraDia === ontemFormatado) {
+							novoStreak = (usuario.sequencia || 0) + 1;
+						}
+					}
+
+					await db.collection("usuarios").updateOne(
+						{ _id: usuarioId },
+						{
+							$set: {
+								sequencia: novoStreak,
+								ultimaLeituraDia: hoje
+							}
+						}
+					);
+				}
+
 				res.status(201).json({
 					mensagem: "Métrica cadastrada com sucesso!",
 					id: resultado.insertedId
 				});
+
 			} catch (erro) {
 				console.error(erro);
 
@@ -478,6 +527,7 @@ async function iniciarServidor() {
 				});
 			}
 		});
+
 
 		app.put("/api/metricas/:id", autenticarToken, async (req, res) => {
 			try {
