@@ -373,6 +373,14 @@
     text-align: center;
 }
 
+.metricas-acoes {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
 
 @media (max-width: 600px) {
     .modal-overlay {

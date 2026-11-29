@@ -437,7 +437,7 @@ async function iniciarServidor() {
 				const metricas = await db
 					.collection("metricas")
 					.find({ usuarioId: usuarioId })
-					.sort({ data: -1 })
+					.sort({ dataLeitura: -1 })
 					.toArray();
 
 				res.status(200).json(metricas);
