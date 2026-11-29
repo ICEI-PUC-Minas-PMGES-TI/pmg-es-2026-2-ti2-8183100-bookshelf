@@ -4,6 +4,7 @@ import { Calendar } from 'react-calendar';
 import 'react-calendar/dist/Calendar.css';
 import BookMetricas from "../components/BookMetricas";
 import MetricasModal from "../components/MetricasModal";
+import CompartilharLeitura from "../components/CompartilharLeitura";
 import { buscarLivrosPorIds } from "../services/booksService";
 import { logUser, buscarMetricas } from "../services/metricasService";
 
@@ -62,8 +63,16 @@ export default function Metricas() {
 			setUsuario(data);
 			const dadosMetricas = await buscarMetricas(userLog.id);
 			setMetricas(dadosMetricas);
-			const ids = [...(data.livrosLendo ?? []), ...(data.livrosFav ?? [])];
-			setLivros(await buscarLivrosPorIds(ids));
+
+			const ids = [
+				...(data.livrosLendo ?? []),
+				...(data.livrosFav ?? []),
+				...dadosMetricas.map(metrica => metrica.livroId)
+			];
+
+			const idsUnicos = [...new Set(ids)];
+
+			setLivros(await buscarLivrosPorIds(idsUnicos));
 		} catch (error) {
 			console.error(error);
 		}
@@ -128,12 +137,22 @@ export default function Metricas() {
 				</section>
 
 				<section className="metricas-direita">
-					<div className="streak-card">
-						<h2>Streak Máximo:</h2>
-						<strong>{usuario?.sequencia || 0}</strong>
-						<span className="streak-fogo" role="img" aria-label="Fogo">
-							🔥
-						</span>
+					<div className="streak-container">
+						<div className="streak-card">
+							<h2>Streak Atual:</h2>
+							<strong>{usuario?.sequencia || 0}</strong>
+							<span className="streak-fogo" role="img" aria-label="Fogo">
+								🔥
+							</span>
+						</div>
+
+						<div className="streak-card">
+							<h2>Maior Streak:</h2>
+							<strong>{usuario?.maiorSequencia || 0}</strong>
+							<span className="streak-trofeu" role="img" aria-label="Troféu">
+								🏆
+							</span>
+						</div>
 					</div>
 
 					<section className="leituras-card">
@@ -166,6 +185,11 @@ export default function Metricas() {
 					>
 						CIRCULO +
 					</button>
+					<CompartilharLeitura
+						metricas={metricas}
+						livros={livros}
+						usuario={usuario}
+					/>
 				</div>
 				<MetricasModal
 					aberto={popUp}
