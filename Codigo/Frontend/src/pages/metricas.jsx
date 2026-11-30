@@ -138,20 +138,29 @@ export default function Metricas() {
 
 				<section className="metricas-direita">
 					<div className="streak-container">
-						<div className="streak-card">
-							<h2>Streak Atual:</h2>
-							<strong>{usuario?.sequencia || 0}</strong>
-							<span className="streak-fogo" role="img" aria-label="Fogo">
-								🔥
-							</span>
+						<div className="streak-card streak-card-atual">
+							<div className="streak-info">
+								<h2>Streak Atual</h2>
+								<strong>{usuario?.sequencia || 0}</strong>
+								<span className="streak-legenda">dias consecutivos</span>
+							</div>
+
+							<div className="streak-icone streak-icone-fogo">
+								<span className="streak-livro">📖</span>
+								<span className="streak-chama">🔥</span>
+							</div>
 						</div>
 
-						<div className="streak-card">
-							<h2>Maior Streak:</h2>
-							<strong>{usuario?.maiorSequencia || 0}</strong>
-							<span className="streak-trofeu" role="img" aria-label="Troféu">
+						<div className="streak-card streak-card-recorde">
+							<div className="streak-info">
+								<h2>Maior Streak</h2>
+								<strong>{usuario?.maiorSequencia || 0}</strong>
+								<span className="streak-legenda">recorde pessoal</span>
+							</div>
+
+							<div className="streak-icone streak-icone-trofeu">
 								🏆
-							</span>
+							</div>
 						</div>
 					</div>
 
@@ -183,7 +192,7 @@ export default function Metricas() {
 						onClick={() => setPopUp(true)}
 						className="botao-circulo"
 					>
-						CIRCULO +
+						Add Leitura +
 					</button>
 					<CompartilharLeitura
 						metricas={metricas}
