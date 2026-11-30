@@ -194,3 +194,15 @@
   .livro-lateral { max-width: 230px; margin: 0 auto; }
   .livro-cabecalho { flex-direction: column; }
 }
+
+.livro-acoes { display: flex; align-items: center; gap: 10px; }
+.livro-favorito {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 42px; height: 42px; padding: 0;
+  border: 1px solid var(--bm-line); border-radius: 11px;
+  background: var(--bm-paper); color: var(--bm-coffee); cursor: pointer;
+  transition: transform 0.15s, background 0.15s, color 0.15s;
+}
+.livro-favorito:hover:not(:disabled) { background: var(--bm-latte); transform: translateY(-1px); }
+.livro-favorito.is-ativo { color: #c0392b; border-color: #c0392b; }
+.livro-favorito:disabled { opacity: 0.5; cursor: default; }

@@ -1,3 +1,4 @@
+import { Heart } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { buscarLivroPorId, ErroLivroNaoEncontrado } from "../services/booksService";
@@ -134,17 +135,17 @@ export default function Livro() {
     });
   }
 
-  // Escolher Favoritos liga/desliga o favorito; as outras listas trocam a lista de status.
+  // As listas de status trocam a lista do livro.
   function escolherLista(chave) {
     if (!usuario) return;
-    let novo;
-    if (chave === "livrosFav" && usuario.livrosFav.includes(livro.id)) {
-      novo = removerDaLista(usuario, livro.id, "livrosFav");
-    } else {
-      novo = adicionarNaLista(usuario, livro.id, chave);
-    }
-    gravar(novo);
+    gravar(adicionarNaLista(usuario, livro.id, chave));
     if (menuRef.current) menuRef.current.open = false;
+  }
+
+  // O coração liga/desliga o favorito.
+  function alternarFavorito() {
+    if (!usuario) return;
+    gravar(favorito ? removerDaLista(usuario, livro.id, "livrosFav") : adicionarNaLista(usuario, livro.id, "livrosFav"));
   }
 
   // Salva a nota que o usuário escolheu (null remove).
@@ -154,7 +155,8 @@ export default function Livro() {
   }
 
   const statusAtual = usuario ? statusDoLivro(usuario, livro.id) : null;
-  const jaEmLista = usuario && (statusAtual || usuario.livrosFav.includes(livro.id));
+  const favorito = Boolean(usuario?.livrosFav.includes(livro.id));
+  const jaEmLista = Boolean(statusAtual);
   const autores = livro.authors.length ? livro.authors.join(", ") : "Autor desconhecido";
 
   return (
@@ -197,10 +199,11 @@ export default function Livro() {
               </div>
 
               {/* 6. Botão de adicionar à lista */}
+              <div className="livro-acoes">
               <details className="livro-adicionar" ref={menuRef}>
                 <summary className="livro-botao">{jaEmLista ? "Alterar lista" : "Adicionar à lista"}</summary>
                 <ul className="livro-adicionar__opcoes">
-                  {LISTAS.map((lista) => {
+                  {LISTAS.filter((lista) => lista.chave !== "livrosFav").map((lista) => {
                     const ativa = usuario && usuario[lista.chave].includes(livro.id);
                     return (
                       <li key={lista.chave}>
@@ -217,6 +220,18 @@ export default function Livro() {
                   })}
                 </ul>
               </details>
+              <button
+                type="button"
+                className={`livro-favorito ${favorito ? "is-ativo" : ""}`}
+                aria-label={favorito ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+                title={favorito ? "Remover dos favoritos" : "Favoritar"}
+                aria-pressed={favorito}
+                disabled={!usuario}
+                onClick={alternarFavorito}
+              >
+                <Heart size={20} fill={favorito ? "currentColor" : "none"} aria-hidden="true" />
+              </button>
+              </div>
             </header>
 
             {aviso && <p className="livro-aviso" role="alert">{aviso}</p>}

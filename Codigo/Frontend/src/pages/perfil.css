@@ -223,3 +223,7 @@
   .perfil-layout { grid-template-columns: 1fr; padding: 0; border-radius: 0; }
   .perfil-livro { flex-basis: 84px; }
 }
+
+.perfil-confirmacao { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+.perfil-botao--perigo { background: #a33a2a; border-color: #a33a2a; color: #fff; }
+.perfil-botao--perigo:hover { background: #8a2f21; }

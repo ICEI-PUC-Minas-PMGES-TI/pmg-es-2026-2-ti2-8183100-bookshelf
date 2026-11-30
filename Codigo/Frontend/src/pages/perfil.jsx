@@ -5,6 +5,7 @@ import { buscarLivrosPorIds } from "../services/booksService";
 import { LISTAS, LISTAS_STATUS, obterUsuario, salvarUsuario, adicionarNaLista, removerDaLista, statusDoLivro } from "../services/listasService";
 import { FOTO_PADRAO, atualizarPerfil, avisarPerfilAtualizado } from "../services/perfilService";
 import CapaLivro from "../components/CapaLivro";
+import Modal from "../components/Modal";
 import EditarPerfilModal from "../components/EditarPerfilModal";
 import ConfiguracoesModal from "../components/ConfiguracoesModal";
 import "./perfil.css";
@@ -23,6 +24,7 @@ export default function Perfil() {
   const [configurando, setConfigurando] = useState(false);
   const [sucesso, setSucesso] = useState("");
   const [salvandoLista, setSalvandoLista] = useState(false);
+  const [livroParaDesfavoritar, setLivroParaDesfavoritar] = useState(null);
   const gravando = useRef(false);
 
   useEffect(() => {
@@ -110,6 +112,18 @@ export default function Perfil() {
     atualizar(destino ? adicionarNaLista(usuario, livroId, destino) : removerDaLista(usuario, livroId, atual));
   }
 
+  // Favoritar adiciona direto; desfavoritar pede confirmação antes.
+  function alternarFavorito(livro) {
+    if (usuario.livrosFav.includes(livro.id)) setLivroParaDesfavoritar(livro);
+    else atualizar(adicionarNaLista(usuario, livro.id, "livrosFav"));
+  }
+
+  function confirmarDesfavoritar() {
+    const livro = livroParaDesfavoritar;
+    setLivroParaDesfavoritar(null);
+    if (livro && usuario.livrosFav.includes(livro.id)) atualizar(removerDaLista(usuario, livro.id, "livrosFav"));
+  }
+
   function logout() {
     localStorage.removeItem("token");
     localStorage.removeItem("usuario");
@@ -170,7 +184,7 @@ export default function Perfil() {
                       <p>{livro.authors?.join(", ") || "Autor desconhecido"}</p>
                       <div className="perfil-livro__acoes">
                         <button type="button" aria-label={`Favoritar ${livro.title}`} aria-pressed={usuario.livrosFav.includes(livro.id)} disabled={salvandoLista}
-                          onClick={() => atualizar(usuario.livrosFav.includes(livro.id) ? removerDaLista(usuario, livro.id, "livrosFav") : adicionarNaLista(usuario, livro.id, "livrosFav"))}>
+                          onClick={() => alternarFavorito(livro)}>
                           <Heart size={18} fill={usuario.livrosFav.includes(livro.id) ? "currentColor" : "none"} aria-hidden="true" />
                         </button>
                         <select aria-label={`Lista de leitura de ${livro.title}`} value={statusDoLivro(usuario, livro.id) ?? ""} disabled={salvandoLista} onChange={(e) => mudarStatus(livro.id, e.target.value)}>
@@ -189,6 +203,13 @@ export default function Perfil() {
         {salvandoLista && <p className="perfil-salvando" role="status">Salvando biblioteca…</p>}
       </section>
       </div></div>
+      <Modal aberto={Boolean(livroParaDesfavoritar)} aoFechar={() => setLivroParaDesfavoritar(null)} titulo="Remover dos favoritos?">
+        <p>Deseja remover <strong>{livroParaDesfavoritar?.title}</strong> dos seus favoritos?</p>
+        <div className="perfil-confirmacao">
+          <button type="button" className="perfil-botao" onClick={() => setLivroParaDesfavoritar(null)}>Cancelar</button>
+          <button type="button" className="perfil-botao perfil-botao--perigo" onClick={confirmarDesfavoritar}>Remover</button>
+        </div>
+      </Modal>
       <EditarPerfilModal aberto={editando} usuario={usuario} aoSalvar={salvarEdicaoDoPerfil} aoFechar={() => setEditando(false)} />
       <ConfiguracoesModal aberto={configurando} usuario={usuario} aoAtualizar={(dados) => setUsuario((atual) => ({ ...atual, ...dados }))} aoFechar={() => setConfigurando(false)} />
     </main>
