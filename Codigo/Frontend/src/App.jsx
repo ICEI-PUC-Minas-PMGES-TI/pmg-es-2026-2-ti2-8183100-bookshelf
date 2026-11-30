@@ -100,7 +100,7 @@ function App() {
           </NavLink>
         ) : (
           <NavLink to="/login" className="perfil-login">
-            Entrar
+            Logar
           </NavLink>
         )}
       </nav>
